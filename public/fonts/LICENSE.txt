@@ -1,0 +1,6 @@
+Chivo y Chivo Mono — Omnibus-Type (Buenos Aires, Argentina)
+SIL Open Font License 1.1 — https://openfontlicense.org
+
+Se autoalojan en lugar de cargarlas desde Google Fonts para que la app siga
+funcionando sin conexión: los archivos de otro dominio no los guarda el
+service worker, y la primera pantalla quedaría sin tipografía.

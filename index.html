@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#efede6" />
+    <meta name="description" content="Gastos compartidos para dos, sin discusiones a fin de mes." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Cuenta" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Cuenta Nuestra</title>
+    <script>
+      /*
+       * Tema elegido, antes del primer pintado.
+       *
+       * Tiene que correr aca y no en el bundle: si esperamos a que cargue React,
+       * la primera imagen de la app es el fondo claro y recien despues cambia a
+       * oscuro. Ese destello blanco a la noche es exactamente lo que la gente
+       * odia de las apps web.
+       *
+       * Espejo de src/lib/theme.ts: si cambia la clave o los colores, cambian
+       * en los dos lados.
+       */
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('cuenta.tema')
+          if (pref === 'claro' || pref === 'oscuro') {
+            document.documentElement.setAttribute('data-theme', pref === 'oscuro' ? 'dark' : 'light')
+          }
+          var oscuro =
+            pref === 'oscuro' ||
+            (pref !== 'claro' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', oscuro ? '#201e1a' : '#efede6')
+        } catch (e) {
+          /* Sin storage seguimos al sistema, que es el comportamiento por defecto. */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

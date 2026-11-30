@@ -1,0 +1,1366 @@
+/* =====================================================================
+   Cuenta Nuestra — sistema visual
+
+   Tesis: esta app no tiene un lado bueno y uno malo. Tiene dos lados.
+   Que te deban plata no es ganar, y deberla no es perder: es una cuenta
+   entre dos personas que viven juntas. Por eso el color NO codifica
+   estado (nada de rojo malo / verde bueno, que es el reflejo automático
+   de cualquier app de bancos) sino IDENTIDAD: un color por persona,
+   el mismo en el balance, en los gráficos y en el reparto.
+
+   La app en sí es neutra —tinta sobre papel— y el color se lo ponen
+   las dos personas.
+
+   Tipografía: Chivo y Chivo Mono, de Omnibus-Type (Buenos Aires).
+   La plata siempre va en la monoespaciada: en una cuenta compartida los
+   números tienen que alinearse y no bailar cuando cambian.
+   ===================================================================== */
+
+@font-face {
+  font-family: 'Chivo';
+  src: url('/fonts/chivo-latin.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chivo Mono';
+  src: url('/fonts/chivo-mono-latin.woff2') format('woff2');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* --- Superficies: papel, no blanco puro --- */
+  --papel: #efede6;
+  --hoja: #fbfaf7;
+  --hueco: #e5e2d9;
+
+  /* --- Tinta: casi negro, con temperatura --- */
+  --tinta: #191b17;
+  --tinta-2: #575a52;
+  --tinta-3: #8b8e85;
+
+  --linea: rgba(25, 27, 23, 0.11);
+  --linea-fuerte: rgba(25, 27, 23, 0.24);
+
+  /* --- Las dos personas. Validados para daltonismo y contraste. --- */
+  --p1: #4b47b0;
+  --p2: #b5720e;
+  --p1-suave: #e7e6f5;
+  --p2-suave: #f6ecdc;
+
+  /* --- Acción: la app es tinta sobre papel; el color es de las personas --- */
+  --accion: #191b17;
+  --accion-tinta: #fbfaf7;
+
+  /* Solo para lo que de verdad es un problema. */
+  --peligro: #a4271c;
+
+  --fuente: 'Chivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Chivo Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r1: 10px;
+  --r2: 14px;
+  --r3: 22px;
+  --r4: 28px;
+
+  --sombra: 0 1px 2px rgba(25, 27, 23, 0.05), 0 8px 24px -12px rgba(25, 27, 23, 0.18);
+  --sombra-alta: 0 12px 32px -8px rgba(25, 27, 23, 0.3);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --barra: 66px;
+}
+
+/* --- Modo oscuro ---------------------------------------------------------
+ *
+ * No es negro. Es la misma hoja de papel, de noche: un carbon tibio con la
+ * misma temperatura que el papel claro. El negro puro apaga la textura de
+ * todo y en un OLED el fondo desaparece, asi que las tarjetas dejan de leerse
+ * como objetos apoyados sobre algo y la app se siente un vacio.
+ *
+ * Los dos bloques de abajo tienen que decir exactamente lo mismo: uno atiende
+ * al sistema, el otro a la eleccion explicita en Ajustes. CSS no deja
+ * compartir un bloque entre un @media y un selector, y la indireccion para
+ * evitarlo cuesta mas de lo que ahorra.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --papel: #201e1a;
+    --hoja: #2b2925;
+    --hueco: #37342d;
+
+    --tinta: #f4f2ec;
+    --tinta-2: #bab7ad;
+    --tinta-3: #8d8b83;
+
+    --linea: rgba(244, 242, 236, 0.13);
+    --linea-fuerte: rgba(244, 242, 236, 0.28);
+
+    --p1: #827ee4;
+    --p2: #c0851c;
+    --p1-suave: #2d2b4d;
+    --p2-suave: #3a2f1b;
+
+    --accion: #f4f2ec;
+    --accion-tinta: #201e1a;
+
+    --peligro: #f08279;
+
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+    --sombra-alta: 0 12px 32px -8px rgba(0, 0, 0, 0.75);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --papel: #201e1a;
+  --hoja: #2b2925;
+  --hueco: #37342d;
+  --tinta: #f4f2ec;
+  --tinta-2: #bab7ad;
+  --tinta-3: #8d8b83;
+  --linea: rgba(244, 242, 236, 0.13);
+  --linea-fuerte: rgba(244, 242, 236, 0.28);
+  --p1: #827ee4;
+  --p2: #c0851c;
+  --p1-suave: #2d2b4d;
+  --p2-suave: #3a2f1b;
+  --accion: #f4f2ec;
+  --accion-tinta: #201e1a;
+  --peligro: #f08279;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --sombra-alta: 0 12px 32px -8px rgba(0, 0, 0, 0.75);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+  border-radius: var(--r1);
+}
+
+/* ------------------------------------------------------------ tipografía */
+
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+.muted {
+  color: var(--tinta-3);
+}
+
+.secondary {
+  color: var(--tinta-2);
+}
+
+/* La plata siempre monoespaciada: alinea en columna y no baila al cambiar. */
+.tnum,
+.money {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tinta-3);
+}
+
+.error-text {
+  font-size: 13.5px;
+  color: var(--peligro);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--papel);
+  position: relative;
+}
+
+.screen {
+  flex: 1;
+  padding: calc(var(--safe-top) + 10px) 18px calc(var(--barra) + var(--safe-bottom) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Encabezado fino: el nombre del grupo y el mes, sin un título que no dice nada. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px 0;
+}
+
+.screen-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+
+.screen-head h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------- bloques */
+
+.card {
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: var(--r3);
+  padding: 18px;
+}
+
+.card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Un bloque de libro contable: sin caja, separado por reglas. */
+.ledger {
+  border-top: 1px solid var(--linea-fuerte);
+}
+
+.ledger-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px 8px;
+}
+
+.section-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ el balance */
+
+.balance {
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: var(--r4);
+  padding: 26px 20px 22px;
+  text-align: center;
+  box-shadow: var(--sombra);
+}
+
+.balance-lede {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.balance-figure {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(38px, 12.5vw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  /* En monoespaciada el espacio del símbolo mide un carácter entero: a este
+     tamaño abre un hueco que se lee como un error de maquetado. */
+  word-spacing: -0.3em;
+  line-height: 1.02;
+  margin-top: 10px;
+  color: var(--tinta);
+}
+
+.balance-figure.settled {
+  color: var(--tinta-3);
+  font-weight: 500;
+}
+
+.balance-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* La balanza: dos personas, un fulcro, y el lado que puso más baja.
+   Es la única pieza con peso visual de toda la app; el resto se calla. */
+.beam {
+  width: 100%;
+  max-width: 320px;
+  margin: 18px auto 4px;
+  display: block;
+  overflow: visible;
+}
+
+.beam-arm {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.beam-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--tinta-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-arm {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- botones */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r2);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.006em;
+  border: 1px solid transparent;
+  transition: transform 0.09s ease, opacity 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.975);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accion);
+  color: var(--accion-tinta);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--linea-fuerte);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--tinta-2);
+  font-weight: 600;
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--peligro);
+  border-color: var(--linea-fuerte);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  border-radius: var(--r1);
+}
+
+/* ------------------------------------------------------------- selector */
+
+/*
+ * Tres opciones excluyentes en el ancho de la tarjeta. Se ve todo el rango de
+ * una: no hay nada que desplegar y la opcion activa no se lee como un boton
+ * apagado sino como una hoja levantada del canal.
+ */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--hueco);
+  border-radius: var(--r2);
+}
+
+.seg-btn {
+  padding: 9px 6px;
+  border-radius: calc(var(--r2) - 4px);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.seg-btn[aria-checked='true'] {
+  background: var(--hoja);
+  color: var(--tinta);
+  box-shadow: var(--sombra);
+}
+
+/* ---------------------------------------------------------------- campos */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 15px;
+  background: var(--hoja);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--r2);
+  outline: none;
+  /* 16px o más: con menos, iOS hace zoom al enfocar. */
+  font-size: 16px;
+}
+
+.textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px var(--hueco);
+}
+
+/* El monto es lo primero y lo más grande de la pantalla de carga. */
+.amount-input {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 0 8px;
+}
+
+.amount-input .cur {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+.amount-input input {
+  width: auto;
+  max-width: 74vw;
+  min-width: 1.2ch;
+  border: none;
+  background: transparent;
+  outline: none;
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(36px, 11.5vw, 50px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.amount-input input::placeholder {
+  color: var(--tinta-3);
+  opacity: 0.45;
+}
+
+/* --------------------------------------------------------------- chips */
+
+.chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r1);
+  background: transparent;
+  border: 1px solid var(--linea-fuerte);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  color: var(--tinta-2);
+}
+
+.chip[aria-pressed='true'],
+.chip.is-active {
+  background: var(--accion);
+  border-color: var(--accion);
+  color: var(--accion-tinta);
+  font-weight: 650;
+}
+
+.segmented {
+  display: flex;
+  background: var(--hueco);
+  border-radius: var(--r2);
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: calc(var(--r2) - 3px);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--hoja);
+  color: var(--tinta);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(25, 27, 23, 0.1);
+}
+
+/* ------------------------------------------------------ lista de movimientos */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 2px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--linea);
+  background: transparent;
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.list-item:active {
+  background: var(--hueco);
+}
+
+.day-label {
+  padding: 16px 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  border-bottom: 1px solid var(--linea-fuerte);
+}
+
+.avatar-cat {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r1);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--hueco);
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-body > span,
+.item-amount > span {
+  display: block;
+}
+
+.item-title {
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-sub {
+  font-size: 12.5px;
+  color: var(--tinta-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-amount {
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.item-amount .big {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.item-amount .small {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--tinta-3);
+}
+
+/* Punto del color de quien puso la plata: identidad, no estado. */
+.payer-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--linea-fuerte);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+/* --------------------------------------------------------------- barra */
+
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0 auto;
+  max-width: 560px;
+  height: calc(var(--barra) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  background: color-mix(in srgb, var(--papel) 90%, transparent);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--linea);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  padding: 6px 0;
+}
+
+.tab.is-active {
+  color: var(--tinta);
+}
+
+.tab svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tab-fab {
+  display: grid;
+  place-items: center;
+}
+
+/* Cuadrado redondeado, no un círculo: el círculo flotante es el gesto por
+   defecto de cualquier app; esto se parece más a una tecla. */
+.tab-fab span {
+  width: 50px;
+  height: 50px;
+  border-radius: 17px;
+  background: var(--accion);
+  color: var(--accion-tinta);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--sombra-alta);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 400;
+  margin-top: -12px;
+}
+
+/* --------------------------------------------------------------- hoja */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 13, 11, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade 0.18s ease;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--papel);
+  border-radius: var(--r4) var(--r4) 0 0;
+  padding: 10px 18px calc(22px + var(--safe-bottom));
+  animation: rise 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-grab {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--linea-fuerte);
+  margin: 4px auto 14px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-head h2 {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(20px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop {
+    animation: none;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------- reparto */
+
+.split-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.split-row:last-child {
+  border-bottom: none;
+}
+
+.split-input {
+  width: 88px;
+  min-height: 42px;
+  text-align: right;
+  padding: 8px 11px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--r1);
+  background: var(--hoja);
+  font-family: var(--mono);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.split-preview {
+  min-width: 94px;
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.split-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.split-total.bad {
+  color: var(--peligro);
+}
+
+.split-total.ok {
+  color: var(--tinta-3);
+}
+
+.split-total .tnum {
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------- gráficos */
+
+.chart {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.chart-frame {
+  position: relative;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: var(--r1);
+  padding: 8px 11px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+.tooltip .t-title {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.tooltip .t-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.bar-label .name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: 7px;
+  background: var(--hueco);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tinta);
+}
+
+/*
+ * La fila entera se toca, no un link escondido: en un teléfono el blanco tiene
+ * que ser del tamaño del dedo. El padding negativo agranda la zona tocable sin
+ * mover la alineación de las barras.
+ */
+.bar-row-btn {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: var(--r1);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.bar-row-btn:hover,
+.bar-row-btn:active {
+  background: var(--hueco);
+}
+
+.bar-row-btn:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 0;
+}
+
+/* Un pago de saldo: se lee igual que un gasto, pero no se puede abrir. */
+.list-item-quieto {
+  cursor: default;
+}
+
+/*
+ * La grilla de íconos. Se recorta en altura para que el nombre y los botones de
+ * guardar sigan a la vista: una grilla de noventa empujaría el resto fuera de
+ * la pantalla del teléfono.
+ */
+.emoji-grid-wrap {
+  max-height: 188px;
+  overflow-y: auto;
+  margin-top: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 4px;
+}
+
+.emoji-btn {
+  height: 42px;
+  font-size: 20px;
+  line-height: 1;
+  border: 0;
+  border-radius: var(--r1);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.emoji-btn:hover {
+  background: var(--hoja);
+}
+
+.emoji-btn[aria-pressed='true'] {
+  background: var(--hoja);
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+.emoji-btn:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: -2px;
+}
+
+/* Filas de la lista de categorías en Ajustes. */
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.cat-row {
+  cursor: pointer;
+}
+
+button.cat-row:active {
+  background: var(--hueco);
+}
+
+button.cat-row:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: -2px;
+}
+
+.cat-row-emoji {
+  flex: 0 0 auto;
+  width: 24px;
+  text-align: center;
+}
+
+.cat-row-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-row-count {
+  flex: 0 0 auto;
+  font-size: 13px;
+}
+
+.cat-row-archivada {
+  color: var(--tinta-3);
+}
+
+.bar-chevron {
+  margin-left: 6px;
+  color: var(--tinta-3);
+  font-family: var(--fuente);
+  font-weight: 400;
+}
+
+.bar-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: right;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+  font-family: var(--fuente);
+}
+
+.data-table th {
+  color: var(--tinta-3);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--fuente);
+}
+
+details.table-toggle > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  padding: 10px 0 4px;
+  list-style: none;
+}
+
+details.table-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.table-toggle > summary::before {
+  content: '+ ';
+}
+
+details.table-toggle[open] > summary::before {
+  content: '– ';
+}
+
+/* --------------------------------------------------------------- varios */
+
+.empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--tinta-3);
+  font-size: 14px;
+}
+
+.empty .emoji {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 12px;
+  opacity: 0.7;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--barra) + var(--safe-bottom) + 16px);
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 12px 16px;
+  border-radius: var(--r2);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--sombra-alta);
+  max-width: min(92vw, 460px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.toast button {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+/* Sin conexión: inversión de tinta, no un color de alarma. No es un error. */
+.offline-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: -10px -18px 0;
+  padding: 9px 18px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--linea-fuerte);
+  border-top-color: var(--tinta);
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.center-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+/* La marca lleva el punto del fulcro: la misma idea que la balanza. */
+.brand::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--p2);
+  display: inline-block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
